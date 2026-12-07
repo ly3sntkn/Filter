@@ -1,7 +1,7 @@
-# Les Arcanes de Séléné — site one-page « tarot vivant »
+# Les Arcanes de Séléné — site one-page, tarot éditorial
 
-Site vitrine immersif pour une praticienne de soins énergétiques et de médiumnité.
-React 18 · Tailwind CSS 3 · Three.js / React Three Fiber · Framer Motion · Vite.
+Site vitrine pour une praticienne de soins énergétiques et de médiumnité.
+React 18 · Tailwind CSS 3 · Three.js (shader GLSL en raymarching) · Vite.
 
 ## Lancer
 
@@ -17,18 +17,17 @@ npm run preview
 
 | Élément | Fichier |
 | --- | --- |
-| Boule de cristal 3D : brume volumétrique (raymarching GLSL), paillettes, socle doré, suit la souris, s'agite au survol, s'ouvre au clic ou au scroll, gyroscope sur mobile | `src/three/CrystalScene.jsx` |
-| Hero, titre révélé lettre à lettre, bouton « Tirer ma carte », chargement différé de la 3D | `src/components/Hero.jsx` |
-| Boule de secours en CSS (chargement, pas de WebGL, mouvement réduit) | `src/components/CssCrystalBall.jsx` |
-| Sections-cartes 0 à VI, distribuées au scroll | `src/components/TarotSection.jsx`, `Sections.jsx` |
+| Forme de mercure liquide (raymarching GLSL, bruit simplex, lumière de studio) qui suit le pointeur avec inertie et devient œil, main, carte, puis se fond dans la pile des tarifs | `src/three/liquid.js` |
+| Emplacements de la forme dans la mise en page, chargement différé, repli statique | `src/components/Morph.jsx` |
+| Gravures SVG (2 couleurs), dos de carte, images statiques de la forme | `src/components/Engraving.jsx` |
+| Sections 0 à VI, mise en page magazine | `src/components/Sections.jsx`, `Hero.jsx` |
 | Mini-tirage (3 cartes, message du jour) | `src/components/Tirage.jsx` |
-| Grille tarifaire en éventail, flip 3D, halo, « Réserver cette carte » | `src/components/Tarifs.jsx` |
-| Témoignages qui défilent | `src/components/Testimonials.jsx` |
-| Formulaire de réservation (pré-rempli depuis les cartes) | `src/components/Contact.jsx` |
-| Curseur étoile + traînée, poussière d'étoiles | `Cursor.jsx`, `StarDust.jsx` |
-| Sons (bol tibétain, carillon) synthétisés en Web Audio, coupés par défaut | `src/lib/sound.jsx` |
-| Illustrations symboliques SVG (soleil, lune, étoile…) | `src/components/Symbols.jsx` |
+| Tarifs : pile décalée + retournement 3D au survol (desktop), une carte par écran + tap (mobile) | `src/components/Tarifs.jsx` |
+| Témoignages, formulaire, navigation, sons optionnels | `Testimonials.jsx`, `Contact.jsx`, `Nav.jsx`, `src/lib/sound.jsx` |
 | **Tous les textes, tarifs, témoignages** | `src/data/content.js` |
+
+La forme se pose sur chaque élément `<MorphSlot shape="…">` (blob, eye, hand, card, melt) : pour
+la déplacer, il suffit de déplacer l'emplacement dans la mise en page.
 
 ## Personnaliser
 
@@ -39,13 +38,12 @@ npm run preview
   Netlify Forms ou une API dans `submit()` de `Contact.jsx`.
 - **SEO** : titre, description, Open Graph et données structurées dans `index.html` (adapter l'URL et l'image OG).
 
-## Performance et accessibilité
+## Performance, responsive et accessibilité
 
-- three.js (~240 Ko gzip) n'est téléchargé qu'après le premier affichage, et jamais si WebGL manque
-  ou si `prefers-reduced-motion` est actif. Le rendu 3D se met en pause hors écran.
-- Version allégée sur mobile / petites machines : moins de pas de raymarching, moins d'octaves de bruit,
-  résolution plafonnée, pas d'antialiasing.
-- Mouvement réduit respecté partout (Framer Motion `reducedMotion="user"`, CSS, pas de curseur ni d'étoiles animées).
-- Curseur personnalisé uniquement avec souris/trackpad ; navigation clavier complète, lien d'évitement,
-  libellés ARIA sur les cartes, contrastes or/parchemin sur nuit ≥ 7:1.
-- Les textes évitent toute promesse médicale ; un avertissement figure dans « Les Soins » et en pied de page.
+- three.js (~130 Ko gzip) n'est chargé qu'après le premier affichage. Résolution plafonnée à 1.5
+  (1.25 et moins de pas de rendu sur mobile), rendu en pause si l'onglet est caché ou si la forme est hors écran.
+- Sans WebGL, si le shader échoue ou si `prefers-reduced-motion` est actif : gravures statiques à la place.
+- Le canvas est fixe, transparent, `pointer-events: none` et `touch-action: pan-y` : il ne bloque jamais le scroll.
+- Vérifié à 360, 390, 768, 1024 et 1440 px : aucun défilement horizontal, cibles tactiles ≥ 44 px.
+- Pas de survol nécessaire sur mobile : cartes et tirage au tap.
+- Les textes évitent toute promesse médicale ; un avertissement figure dans « Les soins » et en pied de page.

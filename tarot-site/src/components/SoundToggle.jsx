@@ -7,22 +7,11 @@ export default function SoundToggle() {
       type="button"
       onClick={toggle}
       aria-pressed={enabled}
-      aria-label={enabled ? 'Couper les sons' : 'Activer les sons (carillon, bol tibétain)'}
-      className="fixed bottom-5 right-5 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-gold/50 bg-night/80 text-gold-light backdrop-blur transition hover:border-gold hover:shadow-[0_0_24px_rgba(201,162,75,.45)]"
+      aria-label={enabled ? 'Couper le son' : 'Activer le son (bol tibétain, carillon)'}
+      className="inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center gap-2 rounded-[2px] border border-ink/60 px-3 text-[0.875rem] transition-colors hover:bg-ink hover:text-paper"
     >
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-        {/* bol tibétain */}
-        <path d="M3 11h18a9 6 0 0 1-18 0z" />
-        <path d="M9 20h6" />
-        {enabled ? (
-          <>
-            <path d="M8 7q1-2 0-4M12 7q1-2 0-4M16 7q1-2 0-4" />
-          </>
-        ) : (
-          <path d="M4 3l16 16" />
-        )}
-      </svg>
-      {enabled && <span className="absolute inset-0 animate-ping rounded-full border border-gold/30" aria-hidden="true" />}
+      <span className={`h-2 w-2 rounded-full ${enabled ? 'bg-brick' : 'border border-ink'}`} aria-hidden="true" />
+      <span>Son</span>
     </button>
   );
 }

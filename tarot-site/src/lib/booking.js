@@ -3,5 +3,5 @@ export const BOOK_EVENT = 'arcanes:book';
 
 export function book(prestation, message = '') {
   window.dispatchEvent(new CustomEvent(BOOK_EVENT, { detail: { prestation, message } }));
-  document.getElementById('etoiles')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById('etoiles')?.scrollIntoView({ block: 'start' });
 }

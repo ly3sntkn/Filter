@@ -1,72 +1,61 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TEMOIGNAGES } from '../data/content';
-import { Sparkle } from './Symbols';
-import { usePrefersReducedMotion } from '../lib/hooks';
 
-function Quote({ t, hidden }) {
-  return (
-    <li aria-hidden={hidden || undefined} className="w-[78vw] max-w-[300px] shrink-0 px-3 sm:w-[300px]">
-      <figure className="tarot-frame flex aspect-[2/3] flex-col px-6 pb-6 pt-7 shadow-card">
-        <div className="flex justify-center gap-1 text-gold" aria-label="5 étoiles sur 5">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Sparkle key={i} className="h-3.5 w-3.5" />
-          ))}
-        </div>
-        <blockquote className="my-auto font-accent text-xl italic leading-snug text-parchment">« {t.text} »</blockquote>
-        <figcaption className="border-t border-gold/30 pt-3 text-center">
-          <span className="block font-display text-sm uppercase tracking-[0.25em] text-gold-light">{t.name}</span>
-          <span className="text-sm text-parchment/60">
-            {t.city} · {t.arcane}
-          </span>
-        </figcaption>
-      </figure>
-    </li>
-  );
-}
-
-/** Cartes-avis qui défilent en continu (pause au survol / au focus). */
+/** Citations en colonnes, défilement horizontal natif (scroll-snap) + boutons. */
 export default function Testimonials() {
-  const reduced = usePrefersReducedMotion();
-  const [paused, setPaused] = useState(false);
+  const ref = useRef(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
 
-  if (reduced) {
-    return (
-      <ul className="no-scrollbar -mx-5 flex snap-x overflow-x-auto pb-4 sm:-mx-10" aria-label="Avis clients">
-        {TEMOIGNAGES.map((t) => (
-          <Quote key={t.name} t={t} />
-        ))}
-      </ul>
-    );
-  }
+  useEffect(() => {
+    const el = ref.current;
+    const on = () => setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
+    on();
+    el.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => {
+      el.removeEventListener('scroll', on);
+      window.removeEventListener('resize', on);
+    };
+  }, []);
+
+  const go = (dir) => {
+    const el = ref.current;
+    const item = el.querySelector('li');
+    el.scrollBy({ left: dir * (item ? item.getBoundingClientRect().width : el.clientWidth), behavior: 'smooth' });
+  };
 
   return (
-    <div
-      className="relative -mx-5 overflow-hidden sm:-mx-10 md:-mx-16"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-      style={{ maskImage: 'linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)' }}
-    >
+    <div className="mt-12">
       <ul
-        className="flex w-max animate-marquee py-6"
-        style={{ animationPlayState: paused ? 'paused' : 'running' }}
-        aria-label="Avis clients"
+        ref={ref}
+        tabIndex={0}
+        aria-label="Avis de clientes et clients"
+        className="no-scrollbar m-0 flex list-none snap-x snap-mandatory overflow-x-auto p-0"
       >
-        {TEMOIGNAGES.map((t) => (
-          <Quote key={t.name} t={t} />
-        ))}
-        {TEMOIGNAGES.map((t) => (
-          <Quote key={`dup-${t.name}`} t={t} hidden />
+        {TEMOIGNAGES.map((t, i) => (
+          <li key={t.name} className="flex shrink-0 grow-0 basis-full snap-start flex-col border-l border-ink/20 px-5 sm:basis-1/2 sm:px-8 lg:basis-1/3">
+            <span className="numeral text-[3.5rem] leading-[0.6] text-brick" aria-hidden="true">“</span>
+            <blockquote className="m-0 mt-2 font-serif text-[clamp(1.2rem,1.05rem+0.6vw,1.5rem)] leading-snug">{t.text}</blockquote>
+            <p className="t-small mt-auto pt-6 text-ink-soft">
+              <span className="font-medium text-ink">{t.name}</span>, {t.city} — <span className="font-serif italic">{t.arcane}</span>
+            </p>
+            <span className="sr-only">
+              Avis {i + 1} sur {TEMOIGNAGES.length}
+            </span>
+          </li>
         ))}
       </ul>
-      <button
-        type="button"
-        onClick={() => setPaused((p) => !p)}
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-10 focus:rounded focus:bg-night focus:px-3 focus:py-1 focus:text-gold-light"
-      >
-        {paused ? 'Reprendre le défilement' : 'Mettre en pause le défilement'}
-      </button>
+      <div className="rule mt-10 flex flex-wrap items-center justify-between gap-4 pt-4">
+        <p className="t-small text-ink-soft">Avis d'exemple — à remplacer par de vrais témoignages.</p>
+        <div className="flex gap-2">
+          <button type="button" className="icon-btn shrink-0 disabled:opacity-30" aria-label="Avis précédents" onClick={() => go(-1)} disabled={edge.start}>
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <button type="button" className="icon-btn shrink-0 disabled:opacity-30" aria-label="Avis suivants" onClick={() => go(1)} disabled={edge.end}>
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

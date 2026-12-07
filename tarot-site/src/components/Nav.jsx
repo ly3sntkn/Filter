@@ -1,111 +1,85 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { NAV } from '../data/content';
-import { Sparkle } from './Symbols';
+import SoundToggle from './SoundToggle';
 
 export default function Nav() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)), {
+      rootMargin: '-45% 0px -50% 0px',
+    });
     NAV.forEach(({ id }) => {
       const el = document.getElementById(id);
       if (el) io.observe(el);
     });
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
     return () => {
-      window.removeEventListener('scroll', onScroll);
       io.disconnect();
+      window.removeEventListener('keydown', onKey);
     };
   }, []);
 
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && setOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition duration-500 ${
-        scrolled ? 'border-b border-gold/15 bg-night/80 backdrop-blur-md' : 'bg-transparent'
-      }`}
-    >
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8" aria-label="Navigation principale">
-        <a href="#hero" className="group flex items-center gap-2 font-display text-sm uppercase tracking-[0.3em] text-gold-light">
-          <Sparkle className="h-3.5 w-3.5 text-gold transition group-hover:rotate-45" />
-          Séléné
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-ink/15 bg-paper">
+      <nav className="page flex min-h-[3.75rem] items-center justify-between gap-4" aria-label="Navigation principale">
+        <a href="#hero" className="flex min-h-[2.75rem] items-center font-serif text-[1.2rem] italic leading-none">
+          Séléné Valmont
         </a>
-
-        <ul className="hidden items-center gap-1 lg:flex">
+        <ul className="m-0 hidden list-none items-center p-0 xl:flex">
           {NAV.map(({ id, numeral, label }) => (
             <li key={id}>
               <a
                 href={`#${id}`}
                 aria-current={active === id ? 'true' : undefined}
-                className={`group flex items-baseline gap-1.5 rounded-full px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.18em] transition ${
-                  active === id ? 'text-gold-light' : 'text-parchment/65 hover:text-gold-light'
-                }`}
+                className={`flex min-h-[2.75rem] items-center gap-1.5 px-2.5 text-[0.9rem] transition-colors hover:text-brick ${active === id ? 'text-brick' : ''}`}
               >
-                <span className="font-display text-gold">{numeral}</span>
-                <span className="font-display">{label.replace(/^(Le|La|Les) /, '')}</span>
+                <span className="numeral text-brick">{numeral}</span>
+                {label.replace(/^(Le |La |Les )/, '')}
               </a>
             </li>
           ))}
         </ul>
-
-        <div className="flex items-center gap-3">
-          <a href="#etoiles" className="btn-gold hidden !px-5 !py-2 !text-[0.65rem] sm:inline-flex">
+        <div className="flex items-center gap-2">
+          <SoundToggle />
+          <a href="#etoiles" className="btn hidden !min-h-[2.75rem] !px-4 sm:inline-flex">
             Réserver
           </a>
           <button
             type="button"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 text-gold-light lg:hidden"
+            className="icon-btn xl:hidden"
             aria-expanded={open}
             aria-controls="menu-mobile"
             aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
             onClick={() => setOpen((o) => !o)}
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 8h16M7 12h10M4 16h16" />}
+              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 8h16M4 16h16" />}
             </svg>
           </button>
         </div>
       </nav>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="menu-mobile"
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            className="border-t border-gold/15 bg-night/95 backdrop-blur-md lg:hidden"
-          >
-            <ul className="grid grid-cols-2 gap-2 px-5 py-5 sm:grid-cols-3">
-              {NAV.map(({ id, numeral, label }, i) => (
-                <motion.li key={id} initial={{ opacity: 0, rotateY: 90 }} animate={{ opacity: 1, rotateY: 0, transition: { delay: i * 0.04 } }}>
-                  <a
-                    href={`#${id}`}
-                    onClick={() => setOpen(false)}
-                    className="flex items-center gap-3 rounded-lg border border-gold/25 px-3 py-3 font-display text-xs uppercase tracking-[0.15em] text-parchment hover:border-gold"
-                  >
-                    <span className="w-7 text-gold">{numeral}</span>
-                    {label}
-                  </a>
-                </motion.li>
-              ))}
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div id="menu-mobile" className="max-h-[calc(100dvh-3.75rem)] overflow-y-auto border-t border-ink/15 bg-paper xl:hidden">
+          <ul className="page m-0 list-none py-2">
+            {NAV.map(({ id, numeral, label }) => (
+              <li key={id} className="rule first:border-t-0">
+                <a href={`#${id}`} onClick={() => setOpen(false)} className="grid min-h-[3.25rem] grid-cols-[3rem_minmax(0,1fr)] items-center font-serif text-xl">
+                  <span className="numeral text-brick">{numeral}</span>
+                  {label}
+                </a>
+              </li>
+            ))}
+            <li className="rule pb-3 pt-4 sm:hidden">
+              <a href="#etoiles" onClick={() => setOpen(false)} className="btn w-full">
+                Réserver
+              </a>
+            </li>
+          </ul>
+        </div>
+      )}
     </header>
   );
 }
